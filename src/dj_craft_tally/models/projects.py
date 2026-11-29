@@ -4,7 +4,7 @@ from datetime import datetime
 from decimal import Decimal
 
 from django.core.exceptions import ValidationError
-from django.core.validators import MinValueValidator
+from django.core.validators import MinValueValidator, URLValidator
 from django.db import models, transaction
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
@@ -548,3 +548,54 @@ class ActivityMaterial(models.Model):
     def save(self, *args, **kwargs) -> None:
         self.full_clean()
         super().save(*args, **kwargs)
+
+
+class Feedback(models.Model):
+    """Notes about one project or activity, optionally with media references."""
+
+    id = models.UUIDField(primary_key=True, default=uuid7, editable=False)
+    project = models.ForeignKey(
+        Project, null=True, blank=True, on_delete=models.CASCADE, related_name="feedback"
+    )
+    activity = models.ForeignKey(
+        Activity, null=True, blank=True, on_delete=models.CASCADE, related_name="feedback"
+    )
+    notes = models.TextField(blank=True)
+    created_at = models.DateTimeField(default=timezone.now, editable=False)
+
+    class Meta:
+        verbose_name_plural = _("Feedback")
+        ordering = ("-created_at", "-id")
+        constraints = (
+            models.CheckConstraint(
+                condition=(
+                    models.Q(project__isnull=False, activity__isnull=True)
+                    | models.Q(project__isnull=True, activity__isnull=False)
+                ),
+                name="feedback_exactly_one_target",
+            ),
+        )
+
+    def __str__(self) -> str:
+        return str(self.project or self.activity)
+
+
+class FeedbackMedia(models.Model):
+    """A reference to externally stored media; the package never fetches it."""
+
+    id = models.UUIDField(primary_key=True, default=uuid7, editable=False)
+    feedback = models.ForeignKey(Feedback, on_delete=models.CASCADE, related_name="media")
+    url = models.URLField(
+        max_length=2048,
+        validators=[URLValidator(schemes=["http", "https"])],
+        help_text=_("HTTP(S) URL of externally stored media."),
+    )
+    caption = models.CharField(max_length=200, blank=True)
+
+    class Meta:
+        verbose_name = _("Feedback media")
+        verbose_name_plural = _("Feedback media")
+        ordering = ("id",)
+
+    def __str__(self) -> str:
+        return self.caption or self.url

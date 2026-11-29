@@ -15,6 +15,8 @@ from dj_craft_tally.models import (
     Activity,
     ActivityMaterial,
     ActivityMeasurement,
+    Feedback,
+    FeedbackMedia,
     Process,
     ProcessStep,
     Project,
@@ -202,3 +204,17 @@ class ActivityAdmin(DateTimeLayoutAdmin):
     formfield_overrides: ClassVar = textarea_overrides(
         rows=2, min_width=_WIDE_TEXTAREA_MIN_WIDTH
     )
+
+
+class FeedbackMediaInline(admin.TabularInline):
+    model = FeedbackMedia
+    extra = 0
+
+
+@admin.register(Feedback)
+class FeedbackAdmin(admin.ModelAdmin):
+    inlines: ClassVar = (FeedbackMediaInline,)
+    list_display: ClassVar = ("project", "activity", "created_at")
+    list_filter: ClassVar = ("project__workshop", "activity__workshop")
+    search_fields: ClassVar = ("notes", "project__name", "activity__name")
+    list_select_related: ClassVar = ("project", "activity")
