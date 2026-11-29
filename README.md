@@ -189,10 +189,11 @@ switch language in the session, and visit `/admin/crafttally/`.
 ### Project and activity feedback
 
 `Feedback` records notes against exactly one `Project` or `Activity`. Attach any
-number of `FeedbackMedia` records with an HTTP(S) URL and optional caption. The
-package stores references only: it does not upload, fetch, or delete objects.
-Hosts are responsible for access control and for choosing durable URLs (avoid
-storing expiring signed URLs or credentials). Scope feedback through its target's
-workshop before displaying or changing it; author identity and storage policies
-belong to the host application. Feedback and references are deleted when their
-target is deleted, without deleting the external objects.
+number of `FeedbackMedia` records with an HTTP(S) URL, media kind, and optional
+caption. The package stores references only: it does not upload, fetch, or delete
+objects. Hosts are responsible for access control and for choosing durable URLs
+(avoid storing expiring signed URLs or credentials). Scope feedback through its
+target's workshop before displaying or changing it. The optional `author`
+references the host user model and is cleared when that user is deleted. Feedback
+and references are deleted when their target is deleted, without deleting the
+external objects. Storage policies belong to the host application.

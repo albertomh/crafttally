@@ -214,7 +214,7 @@ class FeedbackMediaInline(admin.TabularInline):
 @admin.register(Feedback)
 class FeedbackAdmin(admin.ModelAdmin):
     inlines: ClassVar = (FeedbackMediaInline,)
-    list_display: ClassVar = ("project", "activity", "created_at")
+    list_display: ClassVar = ("project", "activity", "author", "created_at")
     list_filter: ClassVar = ("project__workshop", "activity__workshop")
     search_fields: ClassVar = ("notes", "project__name", "activity__name")
-    list_select_related: ClassVar = ("project", "activity")
+    list_select_related: ClassVar = ("project", "activity", "author")

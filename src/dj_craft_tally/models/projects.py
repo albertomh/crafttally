@@ -3,6 +3,7 @@
 from datetime import datetime
 from decimal import Decimal
 
+from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.core.validators import MinValueValidator, URLValidator
 from django.db import models, transaction
@@ -561,6 +562,14 @@ class Feedback(models.Model):
         Activity, null=True, blank=True, on_delete=models.CASCADE, related_name="feedback"
     )
     notes = models.TextField(blank=True)
+    author = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="craft_feedback",
+        help_text=_("The user who recorded this feedback, if known."),
+    )
     created_at = models.DateTimeField(default=timezone.now, editable=False)
 
     class Meta:
@@ -583,8 +592,13 @@ class Feedback(models.Model):
 class FeedbackMedia(models.Model):
     """A reference to externally stored media; the package never fetches it."""
 
+    class Kind(models.TextChoices):
+        IMAGE = "image", _("Image")
+        OTHER = "other", _("Other media")
+
     id = models.UUIDField(primary_key=True, default=uuid7, editable=False)
     feedback = models.ForeignKey(Feedback, on_delete=models.CASCADE, related_name="media")
+    kind = models.CharField(max_length=16, choices=Kind, default=Kind.IMAGE)
     url = models.URLField(
         max_length=2048,
         validators=[URLValidator(schemes=["http", "https"])],

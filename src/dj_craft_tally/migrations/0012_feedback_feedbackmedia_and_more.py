@@ -8,42 +8,103 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('crafttally', '0011_project_stock_reservation'),
+        ("crafttally", "0011_project_stock_reservation"),
     ]
 
     operations = [
         migrations.CreateModel(
-            name='Feedback',
+            name="Feedback",
             fields=[
-                ('id', models.UUIDField(default=dj_craft_tally.identifiers.uuid7, editable=False, primary_key=True, serialize=False)),
-                ('notes', models.TextField(blank=True)),
-                ('created_at', models.DateTimeField(default=django.utils.timezone.now, editable=False)),
-                ('activity', models.ForeignKey(blank=True, null=True, on_delete=django.db.models.deletion.CASCADE, related_name='feedback', to='crafttally.activity')),
-                ('project', models.ForeignKey(blank=True, null=True, on_delete=django.db.models.deletion.CASCADE, related_name='feedback', to='crafttally.project')),
+                (
+                    "id",
+                    models.UUIDField(
+                        default=dj_craft_tally.identifiers.uuid7,
+                        editable=False,
+                        primary_key=True,
+                        serialize=False,
+                    ),
+                ),
+                ("notes", models.TextField(blank=True)),
+                (
+                    "created_at",
+                    models.DateTimeField(
+                        default=django.utils.timezone.now, editable=False
+                    ),
+                ),
+                (
+                    "activity",
+                    models.ForeignKey(
+                        blank=True,
+                        null=True,
+                        on_delete=django.db.models.deletion.CASCADE,
+                        related_name="feedback",
+                        to="crafttally.activity",
+                    ),
+                ),
+                (
+                    "project",
+                    models.ForeignKey(
+                        blank=True,
+                        null=True,
+                        on_delete=django.db.models.deletion.CASCADE,
+                        related_name="feedback",
+                        to="crafttally.project",
+                    ),
+                ),
             ],
             options={
-                'verbose_name_plural': 'Feedback',
-                'ordering': ('-created_at', '-id'),
+                "verbose_name_plural": "Feedback",
+                "ordering": ("-created_at", "-id"),
             },
         ),
         migrations.CreateModel(
-            name='FeedbackMedia',
+            name="FeedbackMedia",
             fields=[
-                ('id', models.UUIDField(default=dj_craft_tally.identifiers.uuid7, editable=False, primary_key=True, serialize=False)),
-                ('url', models.URLField(help_text='HTTP(S) URL of externally stored media.', max_length=2048, validators=[django.core.validators.URLValidator(schemes=['http', 'https'])])),
-                ('caption', models.CharField(blank=True, max_length=200)),
-                ('feedback', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name='media', to='crafttally.feedback')),
+                (
+                    "id",
+                    models.UUIDField(
+                        default=dj_craft_tally.identifiers.uuid7,
+                        editable=False,
+                        primary_key=True,
+                        serialize=False,
+                    ),
+                ),
+                (
+                    "url",
+                    models.URLField(
+                        help_text="HTTP(S) URL of externally stored media.",
+                        max_length=2048,
+                        validators=[
+                            django.core.validators.URLValidator(schemes=["http", "https"])
+                        ],
+                    ),
+                ),
+                ("caption", models.CharField(blank=True, max_length=200)),
+                (
+                    "feedback",
+                    models.ForeignKey(
+                        on_delete=django.db.models.deletion.CASCADE,
+                        related_name="media",
+                        to="crafttally.feedback",
+                    ),
+                ),
             ],
             options={
-                'verbose_name': 'Feedback media',
-                'verbose_name_plural': 'Feedback media',
-                'ordering': ('id',),
+                "verbose_name": "Feedback media",
+                "verbose_name_plural": "Feedback media",
+                "ordering": ("id",),
             },
         ),
         migrations.AddConstraint(
-            model_name='feedback',
-            constraint=models.CheckConstraint(condition=models.Q(models.Q(('activity__isnull', True), ('project__isnull', False)), models.Q(('activity__isnull', False), ('project__isnull', True)), _connector='OR'), name='feedback_exactly_one_target'),
+            model_name="feedback",
+            constraint=models.CheckConstraint(
+                condition=models.Q(
+                    models.Q(("activity__isnull", True), ("project__isnull", False)),
+                    models.Q(("activity__isnull", False), ("project__isnull", True)),
+                    _connector="OR",
+                ),
+                name="feedback_exactly_one_target",
+            ),
         ),
     ]
