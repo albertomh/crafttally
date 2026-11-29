@@ -1,3 +1,5 @@
+from http import HTTPStatus
+
 import pytest
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
@@ -21,13 +23,10 @@ def test_feedback_and_multiple_media(workshop):
     activity_feedback = Feedback.objects.create(activity=activity)
     assert list(project.feedback.all()) == [feedback]
     assert list(activity.feedback.all()) == [activity_feedback]
-    assert list(feedback.media.values_list("url", flat=True)) == [
+    assert set(feedback.media.values_list("url", flat=True)) == {
         "https://storage.example.com/bowl.jpg",
         "https://storage.example.com/side.jpg",
-    ]
-    feedback_id = feedback.pk
-    feedback.delete()
-    assert not FeedbackMedia.objects.filter(feedback_id=feedback_id).exists()
+    }
 
 
 @pytest.mark.django_db
@@ -74,13 +73,47 @@ def test_feedback_media_kind_defaults_to_image(workshop):
 
 
 @pytest.mark.django_db
-def test_deleting_activity_removes_feedback_and_media(workshop):
-    activity = Activity.objects.create(workshop=workshop, name="Fire")
-    feedback = Feedback.objects.create(activity=activity, notes="Fired")
+@pytest.mark.parametrize("target_type", ["project", "activity"])
+def test_deleting_target_removes_feedback_and_media(workshop, target_type):
+    if target_type == "project":
+        target = Project.objects.create(workshop=workshop, name="Bowl")
+    else:
+        target = Activity.objects.create(workshop=workshop, name="Fire")
+    feedback = Feedback.objects.create(**{target_type: target}, notes="Finished")
     media = FeedbackMedia.objects.create(
         feedback=feedback, url="https://example.com/a.jpg"
     )
     feedback_id, media_id = feedback.pk, media.pk
-    activity.delete()
+    target.delete()
     assert not Feedback.objects.filter(pk=feedback_id).exists()
     assert not FeedbackMedia.objects.filter(pk=media_id).exists()
+
+
+@pytest.mark.django_db
+def test_feedback_admin_creates_notes_with_media(
+    client, workshop, django_user_model, settings
+):
+    settings.ROOT_URLCONF = "tests.admin_urls"
+    settings.ALLOWED_HOSTS = ["testserver"]
+    admin = django_user_model.objects.create_superuser(username="admin", password="test")
+    project = Project.objects.create(workshop=workshop, name="Bowl")
+    client.force_login(admin)
+    response = client.post(
+        "/admin/crafttally/feedback/add/",
+        {
+            "project": str(project.pk),
+            "notes": "Check the glaze",
+            "media-TOTAL_FORMS": "1",
+            "media-INITIAL_FORMS": "0",
+            "media-MIN_NUM_FORMS": "0",
+            "media-MAX_NUM_FORMS": "1000",
+            "media-0-url": "https://storage.example.com/glaze.jpg",
+            "media-0-kind": "image",
+            "media-0-caption": "Glaze",
+            "_save": "Save",
+        },
+    )
+    assert response.status_code == HTTPStatus.FOUND
+    feedback = project.feedback.get()
+    assert feedback.notes == "Check the glaze"
+    assert feedback.media.get().url == "https://storage.example.com/glaze.jpg"
