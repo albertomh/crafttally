@@ -25,6 +25,7 @@ def test_demo_seed_creates_repeatable_sample_data(tmp_path):
     db_path = tmp_path / "demo.sqlite3"
     (tmp_path / "seed_test_settings.py").write_text(
         "from demo_project.settings import *\n"
+        f"MEDIA_ROOT = {str(tmp_path / 'media')!r}\n"
         "DATABASES = {'default': {'ENGINE': 'django.db.backends.sqlite3', "
         f"'NAME': {str(db_path)!r}}}}}\n"
     )
@@ -52,6 +53,8 @@ def test_demo_seed_creates_repeatable_sample_data(tmp_path):
         assert first_counts["crafttally_material_lot"] > 0
         assert first_counts["crafttally_blueprint"] > 0
         assert first_counts["crafttally_project"] > 0
+        assert first_counts["crafttally_feedback"] > 0
+        assert first_counts["crafttally_feedbackmedia"] > 0
         assert first_counts["crafttally_currency"] > 0
         assert first_counts["crafttally_inventory_tx"] > 0
         assert first_counts["crafttally_inventory_tx_line"] > 0

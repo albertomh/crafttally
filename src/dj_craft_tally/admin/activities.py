@@ -71,9 +71,49 @@ class ProjectScheduleInline(admin.TabularInline):
     extra = 0
 
 
+class FeedbackInline(admin.TabularInline):
+    model = Feedback
+    extra = 0
+    fields: ClassVar = ("notes", "created_at", "media_link")
+    exclude: ClassVar = ("author",)
+    readonly_fields: ClassVar = ("created_at", "media_link")
+    formfield_overrides: ClassVar = textarea_overrides(
+        rows=2, min_width=_WIDE_TEXTAREA_MIN_WIDTH
+    )
+
+    def get_queryset(self, request):
+        return super().get_queryset(request).select_related("author")
+
+    @admin.display(description=_("Media"))
+    def media_link(self, obj):
+        if not obj.pk:
+            return "-"
+        url = reverse("admin:crafttally_feedback_change", args=(obj.pk,))
+        return format_html(r'<a href="{}">{}</a>', url, _("Manage media"))
+
+
+class FeedbackAuthorAdminMixin:
+    def save_formset(self, request, form, formset, change):
+        if formset.model is not Feedback:
+            return super().save_formset(request, form, formset, change)
+
+        instances = formset.save(commit=False)
+        for obj in formset.deleted_objects:
+            obj.delete()
+        for instance in instances:
+            if instance._state.adding:
+                instance.author = request.user
+            instance.save()
+        formset.save_m2m()
+
+
 @admin.register(Project)
-class ProjectAdmin(DateTimeLayoutAdmin):
-    inlines: ClassVar = (ProjectScheduleInline, ProjectStatusChangeInline)
+class ProjectAdmin(FeedbackAuthorAdminMixin, DateTimeLayoutAdmin):
+    inlines: ClassVar = (
+        ProjectScheduleInline,
+        ProjectStatusChangeInline,
+        FeedbackInline,
+    )
     list_display: ClassVar = ("name", "workshop", "blueprint", "status", "completed_at")
     list_filter: ClassVar = ("workshop", "status")
     search_fields: ClassVar = ("name", "description")
@@ -175,7 +215,7 @@ class ActivityMaterialInline(admin.TabularInline):
 
 
 @admin.register(Activity)
-class ActivityAdmin(DateTimeLayoutAdmin):
+class ActivityAdmin(FeedbackAuthorAdminMixin, DateTimeLayoutAdmin):
     fields: ClassVar = (
         "workshop",
         "project",
@@ -189,7 +229,11 @@ class ActivityAdmin(DateTimeLayoutAdmin):
         "occurred_at",
         "notes",
     )
-    inlines: ClassVar = (ActivityMaterialInline, ActivityMeasurementInline)
+    inlines: ClassVar = (
+        ActivityMaterialInline,
+        ActivityMeasurementInline,
+        FeedbackInline,
+    )
     list_display: ClassVar = (
         "reference",
         "project",
@@ -209,12 +253,19 @@ class ActivityAdmin(DateTimeLayoutAdmin):
 class FeedbackMediaInline(admin.TabularInline):
     model = FeedbackMedia
     extra = 0
+    fields: ClassVar = ("file",)
 
 
 @admin.register(Feedback)
 class FeedbackAdmin(admin.ModelAdmin):
+    exclude: ClassVar = ("author",)
     inlines: ClassVar = (FeedbackMediaInline,)
     list_display: ClassVar = ("project", "activity", "author", "created_at")
     list_filter: ClassVar = ("project__workshop", "activity__workshop")
     search_fields: ClassVar = ("notes", "project__name", "activity__name")
     list_select_related: ClassVar = ("project", "activity", "author")
+
+    def save_model(self, request, obj, form, change):
+        if not change:
+            obj.author = request.user
+        super().save_model(request, obj, form, change)
