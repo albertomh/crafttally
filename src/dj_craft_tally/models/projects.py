@@ -3,12 +3,14 @@
 from datetime import datetime
 from decimal import Decimal
 
+from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.core.validators import MinValueValidator
 from django.db import models, transaction
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
+from dj_craft_tally._media import sniff_content_type
 from dj_craft_tally.identifiers import uuid7
 from dj_craft_tally.models.core import Unit, Workshop
 from dj_craft_tally.models.materials import Blueprint, Equipment, Material
@@ -547,4 +549,74 @@ class ActivityMaterial(models.Model):
 
     def save(self, *args, **kwargs) -> None:
         self.full_clean()
+        super().save(*args, **kwargs)
+
+
+class Feedback(models.Model):
+    """Notes about one project or activity, optionally with media references."""
+
+    id = models.UUIDField(primary_key=True, default=uuid7, editable=False)
+    project = models.ForeignKey(
+        Project, null=True, blank=True, on_delete=models.CASCADE, related_name="feedback"
+    )
+    activity = models.ForeignKey(
+        Activity, null=True, blank=True, on_delete=models.CASCADE, related_name="feedback"
+    )
+    notes = models.TextField(blank=True)
+    author = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="craft_feedback",
+        help_text=_("The user who recorded this feedback, if known."),
+    )
+    created_at = models.DateTimeField(default=timezone.now, editable=False)
+
+    class Meta:
+        verbose_name_plural = _("Feedback")
+        ordering = ("-created_at", "-id")
+        constraints = (
+            models.CheckConstraint(
+                condition=(
+                    models.Q(project__isnull=False, activity__isnull=True)
+                    | models.Q(project__isnull=True, activity__isnull=False)
+                ),
+                name="feedback_exactly_one_target",
+            ),
+        )
+
+    def __str__(self) -> str:
+        return str(self.project or self.activity)
+
+
+class FeedbackMedia(models.Model):
+    """An uploaded file stored using the host project's storage backend.
+
+    Uploaded files are identified by their signatures; unknown formats
+    have an empty content type. This identification is not a security check.
+    """
+
+    id = models.UUIDField(primary_key=True, default=uuid7, editable=False)
+    feedback = models.ForeignKey(Feedback, on_delete=models.CASCADE, related_name="media")
+    content_type = models.CharField(max_length=100, blank=True, editable=False)
+    file = models.FileField(upload_to="feedback/%Y/%m/")
+
+    class Meta:
+        verbose_name = _("Feedback media")
+        verbose_name_plural = _("Feedback media")
+        ordering = ("id",)
+
+    def __str__(self) -> str:
+        return self.file.name or ""
+
+    def save(self, *args, **kwargs):
+        update_fields = kwargs.get("update_fields")
+        if update_fields is None or "file" in update_fields:
+            if not self.file:
+                self.content_type = ""
+            elif not self.file._committed:
+                self.content_type = sniff_content_type(self.file.file)
+            if update_fields is not None:
+                kwargs["update_fields"] = set(update_fields) | {"content_type"}
         super().save(*args, **kwargs)

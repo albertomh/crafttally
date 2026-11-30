@@ -2,11 +2,13 @@
 
 """Create reproducible workshop examples for the local demo."""
 
+import base64
 import random
 from datetime import datetime, timedelta
 from decimal import Decimal
 
 from django.contrib.auth import get_user_model
+from django.core.files.base import ContentFile
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 from django.utils import timezone
@@ -19,6 +21,8 @@ from dj_craft_tally.models import (
     Currency,
     CurrencyTransaction,
     Equipment,
+    Feedback,
+    FeedbackMedia,
     InventoryTransaction,
     InventoryTransactionLine,
     Material,
@@ -461,6 +465,18 @@ class Command(BaseCommand):
             equipment=printer,
             outcome="success",
             occurred_at=now,
+        )
+        feedback = Feedback.objects.create(
+            activity=step, author=admin, notes="Prototype surface looks good."
+        )
+        FeedbackMedia.objects.create(
+            feedback=feedback,
+            file=ContentFile(
+                base64.b64decode(
+                    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/aX8AAAAASUVORK5CYII="
+                ),
+                name="prototype.png",
+            ),
         )
         ActivityMeasurement.objects.create(
             activity=step, name="Filament used", quantity=125, unit=gram
