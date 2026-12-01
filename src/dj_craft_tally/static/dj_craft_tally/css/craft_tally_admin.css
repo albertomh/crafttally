@@ -9,9 +9,7 @@
 body.model-workshop.change-list #result_list td.field-created_at,
 body.model-workshop.change-list #result_list th.column-created_at,
 body.model-workshopmembership.change-list #result_list td.field-created_at,
-body.model-workshopmembership.change-list #result_list th.column-created_at,
-body.model-activity.change-list #result_list td.field-occurred_at,
-body.model-activity.change-list #result_list th.column-occurred_at {
+body.model-workshopmembership.change-list #result_list th.column-created_at {
     font-family: monospace;
     font-size: 0.7rem;
     text-align: right !important;

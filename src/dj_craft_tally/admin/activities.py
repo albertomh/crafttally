@@ -1,6 +1,7 @@
 from typing import ClassVar
 
 from django.contrib import admin
+from django.contrib.admin.utils import display_for_field
 from django.db.models.fields import Field
 from django.urls import reverse
 from django.utils.html import format_html
@@ -41,12 +42,19 @@ class ProcessAdmin(admin.ModelAdmin):
 
 @admin.register(ProcessStep)
 class ProcessStepAdmin(admin.ModelAdmin):
-    list_display: ClassVar = ("name", "process", "sequence")
+    list_display: ClassVar = ("name", "process_link", "sequence")
     list_filter: ClassVar = ("process__workshop", "process")
+    list_select_related: ClassVar = ("process",)
     search_fields: ClassVar = ("name", "process__name")
     formfield_overrides: ClassVar = textarea_overrides(
         rows=5, min_width=_WIDE_TEXTAREA_MIN_WIDTH
     )
+
+    @admin.display(description=_("Process"), ordering="process__name")
+    def process_link(self, obj):
+        process = obj.process
+        url = reverse("admin:crafttally_process_change", args=(process.pk,))
+        return format_html(r'<a href="{}">{}</a>', url, process)
 
 
 class ProjectStatusChangeInline(admin.TabularInline):
@@ -114,12 +122,27 @@ class ProjectAdmin(FeedbackAuthorAdminMixin, DateTimeLayoutAdmin):
         ProjectStatusChangeInline,
         FeedbackInline,
     )
-    list_display: ClassVar = ("name", "workshop", "blueprint", "status", "completed_at")
+    list_display: ClassVar = (
+        "name",
+        "workshop",
+        "blueprint_link",
+        "status",
+        "completed_at",
+    )
+    list_select_related: ClassVar = ("blueprint",)
     list_filter: ClassVar = ("workshop", "status")
     search_fields: ClassVar = ("name", "description")
     formfield_overrides: ClassVar = textarea_overrides(
         rows=2, min_width=_WIDE_TEXTAREA_MIN_WIDTH
     )
+
+    @admin.display(description=_("Blueprint"), ordering="blueprint__name")
+    def blueprint_link(self, obj):
+        blueprint = obj.blueprint
+        if blueprint:
+            url = reverse("admin:crafttally_blueprint_change", args=(blueprint.pk,))
+            return format_html(r'<a href="{}">{}</a>', url, blueprint)
+        return "-"
 
     class Media:
         css: ClassVar = {
@@ -235,19 +258,38 @@ class ActivityAdmin(FeedbackAuthorAdminMixin, DateTimeLayoutAdmin):
         FeedbackInline,
     )
     list_display: ClassVar = (
-        "reference",
-        "project",
+        "occurred_at_link",
+        "project_link",
         "name",
         "workshop",
         "equipment",
         "outcome",
-        "occurred_at",
     )
     list_select_related: ClassVar = ("workshop", "project", "equipment")
     list_filter: ClassVar = ("workshop", "outcome", "equipment")
     formfield_overrides: ClassVar = textarea_overrides(
         rows=2, min_width=_WIDE_TEXTAREA_MIN_WIDTH
     )
+
+    @admin.display(description=_("Occurred at"), ordering="occurred_at")
+    def occurred_at_link(self, obj):
+        if obj.occurred_at is None:
+            return self.get_empty_value_display()
+        url = reverse("admin:crafttally_activity_change", args=(obj.pk,))
+        value = display_for_field(
+            obj.occurred_at,
+            self.model._meta.get_field("occurred_at"),
+            self.get_empty_value_display(),
+        )
+        return format_html(r'<a href="{}">{}</a>', url, value)
+
+    @admin.display(description=_("Project"), ordering="project__name")
+    def project_link(self, obj):
+        project = obj.project
+        if project:
+            url = reverse("admin:crafttally_project_change", args=(project.pk,))
+            return format_html(r'<a href="{}">{}</a>', url, project)
+        return "-"
 
 
 class FeedbackMediaInline(admin.TabularInline):

@@ -4,6 +4,7 @@ from typing import ClassVar
 from django.contrib import admin
 from django.db import models
 from django.forms import ModelForm, Textarea
+from django.urls import reverse
 from django.utils.html import format_html, format_html_join
 from django.utils.translation import gettext_lazy as _
 
@@ -244,7 +245,7 @@ class MaterialLotAdmin(DateTimeLayoutAdmin):
     list_display: ClassVar = (
         "received_at",
         "reference",
-        "material",
+        "material_link",
         "supplier",
         "package_count",
         "display_quantity_per_package",
@@ -257,6 +258,12 @@ class MaterialLotAdmin(DateTimeLayoutAdmin):
     formfield_overrides: ClassVar = textarea_overrides(
         rows=2, min_width=_WIDE_TEXTAREA_MIN_WIDTH
     )
+
+    @admin.display(description=_("Material"), ordering="material__name")
+    def material_link(self, obj):
+        material = obj.material
+        url = reverse("admin:crafttally_material_change", args=(material.pk,))
+        return format_html(r'<a href="{}">{}</a>', url, material)
 
     @admin.display(description=_("Quantity per package"), ordering="quantity_per_package")
     def display_quantity_per_package(self, obj):
