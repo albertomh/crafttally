@@ -1,0 +1,44 @@
+# Projects and activities
+
+## Track a project
+
+Create a **Project** in a workshop and optionally select a blueprint from that workshop. Change
+its status as work progresses: planned, active, stalled, complete or abandoned. The initial
+status and subsequent changes appear in read-only status history. Set the completion date when
+appropriate.
+
+## Schedule work and reserve stock
+
+1. Add a schedule entry with a start time on the project form and save.
+2. Create a **Project stock reservation**, selecting the schedule entry, material and positive
+   quantity in the material's stock unit. The material must be in the project's workshop.
+3. Change the schedule entry to complete or cancelled when it no longer holds stock.
+
+Only scheduled entries count towards reservations. Available stock is posted stock minus
+scheduled reservations and can be negative. Reservations do not post inventory movements. Each
+material can appear once per schedule entry.
+
+## Record work
+
+Create an **Activity** with a name and workshop. Optionally link a project, blueprint,
+equipment, process step and financial transaction from the same workshop. If a project is
+selected, the workshop can be inferred. Add a timestamp when known, an outcome and notes as
+needed. Activities can also stand alone for maintenance or other work.
+
+Use the activity's inline forms to record:
+
+- **Materials**: input, output or waste. A quantity and unit are both optional, but must be
+  supplied together.
+- **Measurements**: named quantities with units, such as actual duration.
+- **Feedback**: notes about the work; save first to manage attached files.
+
+Observations do not change stock. Post an [inventory
+transaction](inventory.md#record-a-movement) for the movement. An activity material can link to
+a posted line for the same activity and material: output requires a positive line, input or
+waste a negative line. The observed quantity need not match the ledger line.
+
+## Reuse a process
+
+Create a **Process** in a workshop and add ordered, named **Process steps** with optional
+instructions. Link activities to steps as work occurs. Steps do not schedule work or require
+every step to be completed; the activity name remains independent of the process.

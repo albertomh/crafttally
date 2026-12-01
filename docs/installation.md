@@ -1,0 +1,57 @@
+# Installation
+
+Install in an existing Django project. The supported combinations are:
+
+| Python | Django |
+| --- | --- |
+| 3.11 | 5.2 |
+| 3.12–3.13 | 5.2, 6.0, 6.1 |
+| 3.14 | 6.0, 6.1 |
+| 3.15 | 6.1 |
+
+Add the package from your chosen package source, or build and install a wheel from a source
+checkout:
+
+```sh
+uv build
+# In the host project:
+uv add /path/to/dj_craft_tally.whl
+```
+
+Add the app and configure Django admin in the host project. To use the package's dashboard and
+model ordering, replace `django.contrib.admin` with its admin config:
+
+```python
+INSTALLED_APPS = [
+    # Other Django and host apps, including auth, contenttypes, messages and sessions
+    "dj_craft_tally.admin_apps.CustomAdminConfig",
+    "dj_craft_tally",
+]
+```
+
+Include `admin.site.urls` in the host project's URL configuration and run:
+
+```sh
+python manage.py migrate
+python manage.py createsuperuser
+```
+
+Sign in to the admin and create a **Workshop**. Workshop memberships associate host users with
+owner or member roles; they do not grant Django permissions or enforce access isolation.
+Configure those in the host project.
+
+The migrations provide common units and currencies. Unit and currency entries are read-only in
+the supplied admin. Units have a dimension, optional base unit and scale; quantities are not
+converted automatically. Display decimal places control rounding in admin, not stored precision.
+
+The custom admin dashboard is at `admin/crafttally/` when admin is mounted at `admin/`. It shows
+project counts, blueprint estimates, recent inventory transactions, expenditure and a selection
+of input materials. The material selection is limited to the first five by name before sorting
+by available balance, so it is not a complete low-stock report.
+
+For a local documentation preview:
+
+```sh
+uv sync --group docs
+uv run zensical serve
+```

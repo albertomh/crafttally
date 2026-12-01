@@ -78,7 +78,7 @@ def test_material_unit_queryset_mutations_are_rejected(workshop, material) -> No
 
 
 @pytest.mark.django_db
-def test_transaction_rejects_foreign_projects_and_steps(workshop, material):
+def test_transaction_rejects_foreign_projects_and_activities(workshop, material):
     other = Workshop.objects.create(name="Other")
     other_project = Project.objects.create(name="Other project", workshop=other)
     project = Project.objects.create(name="Project", workshop=workshop)
