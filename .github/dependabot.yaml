@@ -10,6 +10,10 @@ updates:
       default-days: 7
       exclude:
         - "django"
+    groups:
+      python-dependencies:
+        patterns:
+          - "*"
 
   # N.B. Dependabot only updates GitHub Actions in `.github/workflows/`, not composite
   # actions in `.github/actions/` (these must be updated manually).
