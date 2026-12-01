@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.5.0](https://github.com/albertomh/dj-craft-tally/compare/0.4.0...0.5.0) (2026-12-01)
+
+
+### Features
+
+* **admin:** Link related records in change lists ([#110](https://github.com/albertomh/dj-craft-tally/issues/110)) ([38982a7](https://github.com/albertomh/dj-craft-tally/commit/38982a77aa740200a9ba04fb3e9629c0cea4aaa5))
+* Record project and activity feedback ([#103](https://github.com/albertomh/dj-craft-tally/issues/103)) ([adcfe99](https://github.com/albertomh/dj-craft-tally/commit/adcfe99d5e85f928674eaf12c50ef17013c6000c))
+
+
+### Documentation
+
+* Expand feature guides ([#106](https://github.com/albertomh/dj-craft-tally/issues/106)) ([de55e23](https://github.com/albertomh/dj-craft-tally/commit/de55e2336f21aa556ec2ed194bd20358097bed65))
+
 ## [0.4.0](https://github.com/albertomh/dj-craft-tally/compare/0.3.0...0.4.0) (2026-11-28)
 
 
