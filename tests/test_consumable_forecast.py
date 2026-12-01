@@ -80,7 +80,9 @@ def test_consumable_forecast_uses_posted_equipment_consumption(material, worksho
 
 
 @pytest.mark.django_db
-def test_consumable_forecast_has_no_dates_without_recent_consumption(workshop, material):
+def test_consumable_forecast_has_no_depletion_date_without_recent_consumption(
+    workshop, material
+):
     equipment = Equipment.objects.create(workshop=workshop, name="Printer")
     association = EquipmentMaterial.objects.create(equipment=equipment, material=material)
 
