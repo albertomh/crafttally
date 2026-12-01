@@ -8,6 +8,8 @@ updates:
       interval: "weekly"
     cooldown:
       default-days: 7
+      exclude:
+        - "django"
 
   # N.B. Dependabot only updates GitHub Actions in `.github/workflows/`, not composite
   # actions in `.github/actions/` (these must be updated manually).
@@ -15,3 +17,5 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
+    cooldown:
+      default-days: 7
