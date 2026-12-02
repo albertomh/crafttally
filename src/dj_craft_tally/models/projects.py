@@ -40,7 +40,7 @@ class ProjectQuerySet(models.QuerySet):
 class Project(models.Model):
     """A creative undertaking, optionally based on a reusable blueprint."""
 
-    objects = ProjectQuerySet.as_manager()
+    objects = ProjectQuerySet.as_manager()  # ty: ignore[missing-argument]
 
     class Status(models.TextChoices):
         PLANNED = "planned", _("Planned")
@@ -314,14 +314,15 @@ class ActivityQuerySet(models.QuerySet):
             )
         return super().bulk_update(objs, fields, batch_size=batch_size)
 
-    def bulk_create(self, objs, **kwargs):
+    # Bulk creation is deliberately unsupported for every argument combination.
+    def bulk_create(self, objs, **kwargs):  # ty: ignore[incompatible-method-override]
         raise ValidationError(_("Create activities through the model instance."))
 
 
 class Activity(models.Model):
     """A workshop activity, optionally associated with a project."""
 
-    objects = ActivityQuerySet.as_manager()
+    objects = ActivityQuerySet.as_manager()  # ty: ignore[missing-argument]
 
     class Outcome(models.TextChoices):
         SUCCESS = "success", _("Success")
