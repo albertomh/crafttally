@@ -3,6 +3,7 @@
 from decimal import Decimal
 
 import dj_craft_tally.identifiers
+import django.core.validators
 import django.db.models.deletion
 from django.db import migrations, models
 

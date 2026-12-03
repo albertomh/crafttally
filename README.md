@@ -105,6 +105,17 @@ The following tools must be available locally to develop `dj-craft-tally`:
 - [uv](https://docs.astral.sh/uv/)
 - [prek](https://prek.j178.dev/)
 
+### Type checking
+
+Run `prek run ty --all-files` to check package and demo code using runtime and dev
+dependencies. Tests, test settings, and nox are excluded.
+
+We use no Django stubs or duplicate model interfaces. To accommodate Django's
+dynamic APIs, `pyproject.toml` disables checks for attributes, overrides, assignments,
+argument and return types, and operators across package and demo code. Other checks
+remain enabled; Django tests cover dynamic behavior. Annotate useful contracts,
+without adding casts or model declarations just for the checker.
+
 ### Run tests
 
 The project aims for 100% test coverage. `nox` is used to run the test suite against

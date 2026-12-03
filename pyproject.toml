@@ -74,9 +74,22 @@ filterwarnings = [
     "error::PendingDeprecationWarning",
 ]
 
-[[tool.mypy.overrides]]
-module = ["dj_craft_tally.migrations.*"]
-disable_error_code = ["var-annotated"]
+# Type-check package and demo code; execute tests rather than type-checking them.
+[tool.ty.src]
+exclude = ["**/tests/**", "**/tests_e2e/**", "noxfile.py", "src/dj_craft_tally/test_settings.py"]
+
+# Django creates managers, relations, and field access dynamically. Apply these
+# exceptions across package and demo code instead of maintaining per-file rules.
+[[tool.ty.overrides]]
+include = ["src/dj_craft_tally/**", "demo/**"]
+
+[tool.ty.overrides.rules]
+missing-attribute = "ignore"
+incompatible-attribute-override = "ignore"
+invalid-assignment = "ignore"
+invalid-explicit-return = "ignore"
+unsupported-operator = "ignore"
+invalid-argument-type = "ignore"
 
 [tool.ruff]
 indent-width = 4

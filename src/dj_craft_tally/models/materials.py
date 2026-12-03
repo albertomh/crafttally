@@ -73,7 +73,7 @@ class MaterialQuerySet(models.QuerySet):
 class Material(models.Model):
     """A consumable material, tracked in one stock unit."""
 
-    objects = MaterialQuerySet.as_manager()
+    objects = MaterialQuerySet.as_manager()  # ty: ignore[missing-argument]
 
     class Kind(models.TextChoices):
         INPUT = "input", _("Input")
@@ -188,14 +188,15 @@ class MaterialLotQuerySet(models.QuerySet):
         self._check_fields_mutable(fields)
         return super().bulk_update(objs, fields, batch_size=batch_size)
 
-    def bulk_create(self, objs, **kwargs):
+    # Bulk creation is deliberately unsupported for every argument combination.
+    def bulk_create(self, objs, **kwargs):  # ty: ignore[incompatible-method-override]
         raise ValidationError(_("Create lots individually to record their receipts."))
 
 
 class MaterialLot(models.Model):
     """A received batch of one material, including package details."""
 
-    objects = MaterialLotQuerySet.as_manager()
+    objects = MaterialLotQuerySet.as_manager()  # ty: ignore[missing-argument]
 
     id = models.UUIDField(primary_key=True, default=uuid7, editable=False)
     material = models.ForeignKey(Material, on_delete=models.PROTECT, related_name="lots")

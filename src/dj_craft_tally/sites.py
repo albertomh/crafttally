@@ -1,6 +1,6 @@
 from collections import Counter
 from datetime import UTC, datetime
-from typing import ClassVar
+from typing import Any, ClassVar
 
 from django.contrib import admin
 from django.template.response import TemplateResponse
@@ -158,7 +158,7 @@ class CustomAdminSite(admin.AdminSite):
         }
 
     def dashboard(self, request, extra_context=None):
-        context = {
+        context: dict[str, Any] = {
             **self.each_context(request),
             "title": DjCraftTallyConfig.verbose_name,
             "subtitle": None,

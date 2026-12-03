@@ -67,10 +67,6 @@ rev = "v1.32.0"
 hooks = [{ id = "zizmor" }]
 
 [[repos]]
-repo = "https://github.com/pre-commit/mirrors-mypy"
-rev = "v2.4.1"
-hooks = [
-    { id = "mypy", exclude = { glob = [
-        ".pdbrc",
-    ] } },
-]
+repo = "https://github.com/astral-sh/ty-pre-commit"
+rev = "v1.0.0"
+hooks = [{ id = "ty" }]

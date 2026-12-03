@@ -28,14 +28,15 @@ class LedgerQuerySet(models.QuerySet):
     def bulk_update(self, objs, fields, batch_size=None):
         raise ValidationError(_("Bulk updates of inventory records are not supported."))
 
-    def bulk_create(self, objs, **kwargs):
+    # Bulk creation is deliberately unsupported for every argument combination.
+    def bulk_create(self, objs, **kwargs):  # ty: ignore[incompatible-method-override]
         raise ValidationError(_("Bulk creation of inventory records is not supported."))
 
 
 class InventoryTransaction(models.Model):
     """A draft inventory movement that becomes immutable when posted."""
 
-    objects = LedgerQuerySet.as_manager()
+    objects = LedgerQuerySet.as_manager()  # ty: ignore[missing-argument]
 
     class Kind(models.TextChoices):
         RECEIVE = "receive", _("Received")
@@ -147,7 +148,7 @@ class InventoryTransaction(models.Model):
 class InventoryTransactionLine(models.Model):
     """A signed material movement within an inventory transaction."""
 
-    objects = LedgerQuerySet.as_manager()
+    objects = LedgerQuerySet.as_manager()  # ty: ignore[missing-argument]
 
     id = models.UUIDField(primary_key=True, default=uuid7, editable=False)
     transaction = models.ForeignKey(
