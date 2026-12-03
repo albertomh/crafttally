@@ -107,16 +107,14 @@ The following tools must be available locally to develop `dj-craft-tally`:
 
 ### Type checking
 
-Run `prek run ty --all-files` to check package and demo code. Test suites, test
-settings, and nox configuration are excluded. The hook uses regular and development
-dependencies without loading the test dependency group.
-We use ty without Django stubs or local copies of model interfaces. Django builds
-model managers, relations, and field access dynamically; `pyproject.toml` disables
-checks that cannot interpret those APIs across package and demo code. This reduces
-coverage for attribute access, overrides, assignments, argument types, return values,
-and operators. Other checks remain enabled, and Django tests verify the dynamic
-behavior. Keep plain Python annotations where they describe useful contracts;
-avoid casts or duplicate model declarations solely to satisfy the checker.
+Run `prek run ty --all-files` to check package and demo code using runtime and dev
+dependencies. Tests, test settings, and nox are excluded.
+
+We use no Django stubs or duplicate model interfaces. To accommodate Django's
+dynamic APIs, `pyproject.toml` disables checks for attributes, overrides, assignments,
+argument and return types, and operators across package and demo code. Other checks
+remain enabled; Django tests cover dynamic behavior. Annotate useful contracts,
+without adding casts or model declarations just for the checker.
 
 ### Run tests
 
