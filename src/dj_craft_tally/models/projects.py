@@ -70,6 +70,11 @@ class Project(models.Model):
         verbose_name = _("Project")
         verbose_name_plural = _("Projects")
         ordering = ("status", "name")
+        constraints = (
+            models.UniqueConstraint(
+                fields=["workshop", "name"], name="unique_workshop_project_name"
+            ),
+        )
 
     def __str__(self) -> str:
         return self.name

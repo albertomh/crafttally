@@ -2,10 +2,24 @@ import pytest
 from django.contrib import admin
 from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
+from django.db import IntegrityError, transaction
 from django.test import RequestFactory
 
 import dj_craft_tally.admin as ct_admin
 from dj_craft_tally.models import Blueprint, Project, Unit, Workshop
+
+
+@pytest.mark.django_db
+def test_project_names_are_unique_per_workshop() -> None:
+    workshop = Workshop.objects.create(name="First")
+    other = Workshop.objects.create(name="Second")
+    Project.objects.create(name="Glaze test", workshop=workshop)
+    Project.objects.create(name="Glaze test", workshop=other)
+    duplicate = Project(name="Glaze test", workshop=workshop)
+    with pytest.raises(ValidationError):
+        duplicate.full_clean()
+    with pytest.raises(IntegrityError), transaction.atomic():
+        Project.objects.bulk_create([duplicate])
 
 
 @pytest.mark.django_db
