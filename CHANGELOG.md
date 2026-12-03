@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.0](https://github.com/albertomh/dj-craft-tally/compare/0.5.0...0.6.0) (2026-12-03)
+
+
+### Features
+
+* Require unique project names per workshop ([#114](https://github.com/albertomh/dj-craft-tally/issues/114)) ([5ca66af](https://github.com/albertomh/dj-craft-tally/commit/5ca66afb0b079a8e684c7ef71907fb5da7378d59))
+
 ## [0.5.0](https://github.com/albertomh/dj-craft-tally/compare/0.4.0...0.5.0) (2026-12-01)
 
 
