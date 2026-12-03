@@ -69,4 +69,4 @@ hooks = [{ id = "zizmor" }]
 [[repos]]
 repo = "https://github.com/astral-sh/ty-pre-commit"
 rev = "v1.0.0"
-hooks = [{ id = "ty", args = ["--group=test"] }]
+hooks = [{ id = "ty" }]
