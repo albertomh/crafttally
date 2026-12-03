@@ -112,11 +112,11 @@ settings, and nox configuration are excluded. The hook uses regular and developm
 dependencies without loading the test dependency group.
 We use ty without Django stubs or local copies of model interfaces. Django builds
 model managers, relations, and field access dynamically; `pyproject.toml` disables
-checks that cannot interpret those APIs in the affected paths. This reduces
-coverage for attribute typos, field assignments, and model return values. Other
-checks remain enabled, and Django tests verify the dynamic behavior. Keep plain
-Python annotations where they describe useful contracts; avoid casts or duplicate
-model declarations solely to satisfy the checker.
+checks that cannot interpret those APIs across package and demo code. This reduces
+coverage for attribute access, overrides, assignments, argument types, return values,
+and operators. Other checks remain enabled, and Django tests verify the dynamic
+behavior. Keep plain Python annotations where they describe useful contracts;
+avoid casts or duplicate model declarations solely to satisfy the checker.
 
 ### Run tests
 

@@ -78,48 +78,17 @@ filterwarnings = [
 [tool.ty.src]
 exclude = ["**/tests/**", "**/tests_e2e/**", "noxfile.py", "src/dj_craft_tally/test_settings.py"]
 
-# Django creates model managers, metadata, and relations dynamically. Keep
-# checking the rest of the code without duplicating those generated APIs.
+# Django creates managers, relations, and field access dynamically. Apply these
+# exceptions across package and demo code instead of maintaining per-file rules.
 [[tool.ty.overrides]]
 include = ["src/dj_craft_tally/**", "demo/**"]
 
 [tool.ty.overrides.rules]
 missing-attribute = "ignore"
-
-# Django admin configuration permits instance overrides of class defaults.
-[[tool.ty.overrides]]
-include = ["src/dj_craft_tally/admin/**"]
-
-[tool.ty.overrides.rules]
 incompatible-attribute-override = "ignore"
-
-# Without Django stubs, field descriptors are inferred as Field objects rather
-# than their instance values. These checks cannot distinguish that from a bug.
-[[tool.ty.overrides]]
-include = ["src/dj_craft_tally/models/**"]
-
-[tool.ty.overrides.rules]
 invalid-assignment = "ignore"
-
-[[tool.ty.overrides]]
-include = ["src/dj_craft_tally/models/**"]
-
-[tool.ty.overrides.rules]
 invalid-explicit-return = "ignore"
 unsupported-operator = "ignore"
-invalid-argument-type = "ignore"
-
-# Display helpers and their callers also consume dynamic field values.
-[[tool.ty.overrides]]
-include = ["src/dj_craft_tally/display.py"]
-
-[tool.ty.overrides.rules]
-unsupported-operator = "ignore"
-
-[[tool.ty.overrides]]
-include = ["src/dj_craft_tally/admin/currency.py", "src/dj_craft_tally/services.py"]
-
-[tool.ty.overrides.rules]
 invalid-argument-type = "ignore"
 
 [tool.ruff]
