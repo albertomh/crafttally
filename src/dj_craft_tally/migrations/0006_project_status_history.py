@@ -70,6 +70,11 @@ class Migration(migrations.Migration):
                 "ordering": ("status", "name"),
                 "verbose_name": "Project",
                 "verbose_name_plural": "Projects",
+                "constraints": [
+                    models.UniqueConstraint(
+                        fields=("workshop", "name"), name="unique_workshop_project_name"
+                    )
+                ],
             },
         ),
         migrations.CreateModel(

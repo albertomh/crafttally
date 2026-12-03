@@ -18,11 +18,6 @@
 > The project is in early development and uses 0.x versions.  
 > Models, APIs, and workflows may change between releases.
 
-Project names must be unique within a workshop, but may be reused in other
-workshops. Before applying migration `0013_project_unique_workshop_project_name`,
-rename any existing projects that share a name in the same workshop; the
-migration cannot add the constraint while duplicates remain.
-
 <!-- markdownlint-disable MD033 no-inline-html -->
 <div align="center">
   <!-- markdownlint-disable MD013 line-length -->
