@@ -250,6 +250,7 @@ class ActivityAdmin(FeedbackAuthorAdminMixin, DateTimeLayoutAdmin):
         "cost",
         "outcome",
         "occurred_at",
+        "duration_seconds",
         "notes",
     )
     inlines: ClassVar = (
@@ -264,6 +265,7 @@ class ActivityAdmin(FeedbackAuthorAdminMixin, DateTimeLayoutAdmin):
         "workshop",
         "equipment",
         "outcome",
+        "duration_seconds",
     )
     list_select_related: ClassVar = ("workshop", "project", "equipment")
     list_filter: ClassVar = ("workshop", "outcome", "equipment")

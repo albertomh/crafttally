@@ -23,13 +23,14 @@ material can appear once per schedule entry.
 Create an **Activity** with a name and workshop. Optionally link a project, blueprint,
 equipment, process step and financial transaction from the same workshop. If a project is
 selected, the workshop can be inferred. Add a timestamp when known, an outcome and notes as
-needed. Activities can also stand alone for maintenance or other work.
+needed. Record time spent as an optional non-negative number of seconds; leave it blank
+when unknown. Activities can also stand alone for maintenance or other work.
 
 Use the activity's inline forms to record:
 
 - **Materials**: input, output or waste. A quantity and unit are both optional, but must be
   supplied together.
-- **Measurements**: named quantities with units, such as actual duration.
+- **Measurements**: other named quantities with units.
 - **Feedback**: notes about the work; save first to manage attached files.
 
 Observations do not change stock. Post an [inventory

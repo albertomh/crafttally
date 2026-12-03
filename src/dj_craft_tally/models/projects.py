@@ -376,6 +376,9 @@ class Activity(models.Model):
     occurred_at = models.DateTimeField(
         null=True, blank=True, help_text=_("Use when the time is known.")
     )
+    duration_seconds = models.PositiveIntegerField(
+        null=True, blank=True, help_text=_("Time spent on this activity, in seconds.")
+    )
     recorded_at = models.DateTimeField(default=timezone.now, editable=False)
     notes = models.TextField(blank=True)
 
