@@ -250,6 +250,8 @@ class ActivityAdmin(FeedbackAuthorAdminMixin, DateTimeLayoutAdmin):
         "cost",
         "outcome",
         "occurred_at",
+        "started_at",
+        "ended_at",
         "duration_seconds",
         "notes",
     )

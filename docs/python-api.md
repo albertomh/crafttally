@@ -55,6 +55,13 @@ project.set_status(Project.Status.ACTIVE, notes="Started cutting")
 Bulk updates of project status are blocked. Save activities individually; bulk creation and bulk
 updates of their ownership are blocked.
 
+Activity timing is optional. Set both `started_at` and `ended_at` for a time range,
+or set `duration_seconds` to a non-negative whole number when only the elapsed time
+is known. When a range is supplied, saving the activity calculates and stores its
+duration in whole seconds, discarding fractional seconds. The end cannot precede the
+start. `occurred_at` remains an independent optional timestamp. Save timing changes
+on the activity instance; queryset updates of timing fields are blocked.
+
 ## Forecast consumables
 
 ```python

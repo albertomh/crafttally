@@ -14,6 +14,29 @@ class Migration(migrations.Migration):
     ]
 
     operations = [
+        migrations.AddField(
+            model_name="activity",
+            name="started_at",
+            field=models.DateTimeField(
+                blank=True, null=True, help_text="Start of the activity's time range."
+            ),
+        ),
+        migrations.AddField(
+            model_name="activity",
+            name="ended_at",
+            field=models.DateTimeField(
+                blank=True, null=True, help_text="End of the activity's time range."
+            ),
+        ),
+        migrations.AddField(
+            model_name="activity",
+            name="duration_seconds",
+            field=models.PositiveIntegerField(
+                blank=True,
+                null=True,
+                help_text="Enter seconds, or leave blank to calculate from start and end.",
+            ),
+        ),
         migrations.CreateModel(
             name="Feedback",
             fields=[

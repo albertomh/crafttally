@@ -1,6 +1,6 @@
 """Core domain models for workshop inventory and projects."""
 
-from datetime import datetime
+from datetime import UTC, datetime
 from decimal import Decimal
 
 from django.conf import settings
@@ -305,6 +305,8 @@ class ActivityQuerySet(models.QuerySet):
             raise ValidationError(
                 _("Change activity ownership through the model instance.")
             )
+        if {"started_at", "ended_at", "duration_seconds"} & kwargs.keys():
+            raise ValidationError(_("Change activity timing through the model instance."))
         return super().update(**kwargs)
 
     def bulk_update(self, objs, fields, batch_size=None):
@@ -312,6 +314,8 @@ class ActivityQuerySet(models.QuerySet):
             raise ValidationError(
                 _("Change activity ownership through the model instance.")
             )
+        if {"started_at", "ended_at", "duration_seconds"} & set(fields):
+            raise ValidationError(_("Change activity timing through the model instance."))
         return super().bulk_update(objs, fields, batch_size=batch_size)
 
     # Bulk creation is deliberately unsupported for every argument combination.
@@ -376,8 +380,16 @@ class Activity(models.Model):
     occurred_at = models.DateTimeField(
         null=True, blank=True, help_text=_("Use when the time is known.")
     )
+    started_at = models.DateTimeField(
+        null=True, blank=True, help_text=_("Start of the activity's time range.")
+    )
+    ended_at = models.DateTimeField(
+        null=True, blank=True, help_text=_("End of the activity's time range.")
+    )
     duration_seconds = models.PositiveIntegerField(
-        null=True, blank=True, help_text=_("Time spent on this activity, in seconds.")
+        null=True,
+        blank=True,
+        help_text=_("Enter seconds, or leave blank to calculate from start and end."),
     )
     recorded_at = models.DateTimeField(default=timezone.now, editable=False)
     notes = models.TextField(blank=True)
@@ -391,9 +403,46 @@ class Activity(models.Model):
     def __str__(self) -> str:
         return f"{self.project or self.workshop}: {self.name}"
 
+    def _timing_errors(self) -> dict:
+        errors = {}
+        if (self.started_at is None) != (self.ended_at is None):
+            errors["ended_at" if self.ended_at is None else "started_at"] = _(
+                "Provide both a start and an end time."
+            )
+        if isinstance(self.started_at, datetime) and isinstance(self.ended_at, datetime):
+            if timezone.is_aware(self.started_at) != timezone.is_aware(self.ended_at):
+                errors["ended_at"] = _("Start and end must use the same timezone format.")
+            elif (
+                self.ended_at.astimezone(UTC) < self.started_at.astimezone(UTC)
+                if timezone.is_aware(self.started_at)
+                else self.ended_at < self.started_at
+            ):
+                errors["ended_at"] = _("End time must not be before start time.")
+        if self.duration_seconds is not None and (
+            self.started_at is not None or self.ended_at is not None
+        ):
+            previous = None
+            if not self._state.adding:
+                previous = (
+                    type(self)
+                    .objects.filter(pk=self.pk)
+                    .values_list("started_at", "ended_at", "duration_seconds")
+                    .first()
+                )
+            if not (
+                previous
+                and previous[0] is not None
+                and previous[1] is not None
+                and previous[2] == self.duration_seconds
+            ):
+                errors["duration_seconds"] = _(
+                    "Use either a duration or a start and end time."
+                )
+        return errors
+
     def clean(self) -> None:
         super().clean()
-        errors = {}
+        errors = self._timing_errors()
         if self.project_id and not self.workshop_id:
             self.workshop = self.project.workshop
         if not self.workshop_id:
@@ -437,6 +486,19 @@ class Activity(models.Model):
         if not self.reference:
             self.reference = f"step-{self.id}"
         self.full_clean()
+        if self.started_at is not None and self.ended_at is not None:
+            start, end = self.started_at, self.ended_at
+            if timezone.is_aware(start):
+                start, end = start.astimezone(UTC), end.astimezone(UTC)
+            self.duration_seconds = int((end - start).total_seconds())
+            if kwargs.get("update_fields") is not None:
+                update_fields = set(kwargs["update_fields"])
+                if update_fields & {"started_at", "ended_at", "duration_seconds"}:
+                    kwargs["update_fields"] = update_fields | {
+                        "started_at",
+                        "ended_at",
+                        "duration_seconds",
+                    }
         super().save(*args, **kwargs)
 
 
