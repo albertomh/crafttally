@@ -48,29 +48,9 @@ jobs:
           fi
         shell: bash
       - id: release
-        uses: googleapis/release-please-action@v5.0.0
+        # extra-files keeps uv.lock in sync in the release commit, before PR checks run.
+        uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7 # v5.0.0
         with:
           token: ${{ secrets.DJ_CRAFT_TALLY_RELEASE_PLEASE_TOKEN }}
           config-file: .release-please-config.json
           manifest-file: .release-please-manifest.json
-      # Update the version in uv.lock whenever Release Please has a release PR.
-      # This must also run when an existing release PR is refreshed; prs_created is
-      # false in that case. When a release PR was merged, `pr` is empty and these
-      # steps are skipped because the release branch no longer exists.
-      - uses: actions/checkout@v7.0.1
-        if: ${{ steps.release.outputs.pr != '' }}
-        with:
-          ref: ${{ fromJson(steps.release.outputs.pr).headBranchName }}
-          persist-credentials: false
-      - uses: astral-sh/setup-uv@v10.4.0
-        if: ${{ steps.release.outputs.pr != '' }}
-        with:
-          version: "0.11.29"
-      - run: uv lock
-        if: ${{ steps.release.outputs.pr != '' }}
-        shell: bash
-      - uses: stefanzweifel/git-auto-commit-action@v7.2.1
-        if: ${{ steps.release.outputs.pr != '' }}
-        with:
-          file_pattern: 'uv.lock'
-          commit_message: 'chore: update uv.lock with new version from release-please'
