@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.7.0](https://github.com/albertomh/dj-craft-tally/compare/0.6.0...0.7.0) (2026-12-05)
+
+
+### Features
+
+* **activities:** Record attribution for activities and feedback ([#117](https://github.com/albertomh/dj-craft-tally/issues/117)) ([0eb8d0d](https://github.com/albertomh/dj-craft-tally/commit/0eb8d0d9702106d1b392fb06a9cab3f67927de34))
+
+
+### Bug Fixes
+
+* **ci:** Synchronize release lockfile in release-please commit ([#119](https://github.com/albertomh/dj-craft-tally/issues/119)) ([c7d4c9c](https://github.com/albertomh/dj-craft-tally/commit/c7d4c9ca1387d91b0cc20f5403816a341281ad2d))
+
 ## [0.6.0](https://github.com/albertomh/dj-craft-tally/compare/0.5.0...0.6.0) (2026-12-03)
 
 
