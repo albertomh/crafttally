@@ -19,7 +19,7 @@ not convert currencies.
 
 Add feedback on a project or activity form, or create a **Feedback** record for exactly one of
 them. After saving, use **Manage media** to attach files. Admin records the current user as the
-author of new feedback.
+user who recorded new feedback.
 
 Files use the host project's configured storage. File content types are identified from
 signatures; this is not a security check. Configure storage, upload limits and access controls

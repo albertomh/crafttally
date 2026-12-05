@@ -114,7 +114,7 @@ def test_activity_admin_groups_currency_and_amount(client, workshop):
         response = client.get(url)
         assert response.status_code == HTTPStatus.OK
         rows = [
-            [field.field.name for field in line]
+            [field.field.name for field in line if not field.is_readonly]
             for fieldset in response.context["adminform"]
             for line in fieldset
         ]

@@ -467,7 +467,7 @@ class Command(BaseCommand):
             occurred_at=now,
         )
         feedback = Feedback.objects.create(
-            activity=step, author=admin, notes="Prototype surface looks good."
+            activity=step, recorded_by=admin, notes="Prototype surface looks good."
         )
         FeedbackMedia.objects.create(
             feedback=feedback,

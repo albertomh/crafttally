@@ -83,14 +83,14 @@ class FeedbackInline(admin.TabularInline):
     model = Feedback
     extra = 0
     fields: ClassVar = ("notes", "created_at", "media_link")
-    exclude: ClassVar = ("author",)
+    exclude: ClassVar = ("recorded_by",)
     readonly_fields: ClassVar = ("created_at", "media_link")
     formfield_overrides: ClassVar = textarea_overrides(
         rows=2, min_width=_WIDE_TEXTAREA_MIN_WIDTH
     )
 
     def get_queryset(self, request):
-        return super().get_queryset(request).select_related("author")
+        return super().get_queryset(request).select_related("recorded_by")
 
     @admin.display(description=_("Media"))
     def media_link(self, obj):
@@ -100,7 +100,7 @@ class FeedbackInline(admin.TabularInline):
         return format_html(r'<a href="{}">{}</a>', url, _("Manage media"))
 
 
-class FeedbackAuthorAdminMixin:
+class FeedbackRecordedByAdminMixin:
     def save_formset(self, request, form, formset, change):
         if formset.model is not Feedback:
             return super().save_formset(request, form, formset, change)
@@ -110,13 +110,13 @@ class FeedbackAuthorAdminMixin:
             obj.delete()
         for instance in instances:
             if instance._state.adding:
-                instance.author = request.user
+                instance.recorded_by = request.user
             instance.save()
         formset.save_m2m()
 
 
 @admin.register(Project)
-class ProjectAdmin(FeedbackAuthorAdminMixin, DateTimeLayoutAdmin):
+class ProjectAdmin(FeedbackRecordedByAdminMixin, DateTimeLayoutAdmin):
     inlines: ClassVar = (
         ProjectScheduleInline,
         ProjectStatusChangeInline,
@@ -238,7 +238,7 @@ class ActivityMaterialInline(admin.TabularInline):
 
 
 @admin.register(Activity)
-class ActivityAdmin(FeedbackAuthorAdminMixin, DateTimeLayoutAdmin):
+class ActivityAdmin(FeedbackRecordedByAdminMixin, DateTimeLayoutAdmin):
     fields: ClassVar = (
         "workshop",
         "project",
@@ -249,6 +249,7 @@ class ActivityAdmin(FeedbackAuthorAdminMixin, DateTimeLayoutAdmin):
         "reference",
         "cost",
         "outcome",
+        "recorded_by",
         "occurred_at",
         "notes",
     )
@@ -264,12 +265,19 @@ class ActivityAdmin(FeedbackAuthorAdminMixin, DateTimeLayoutAdmin):
         "workshop",
         "equipment",
         "outcome",
+        "recorded_by",
     )
-    list_select_related: ClassVar = ("workshop", "project", "equipment")
+    readonly_fields: ClassVar = ("recorded_by",)
+    list_select_related: ClassVar = ("workshop", "project", "equipment", "recorded_by")
     list_filter: ClassVar = ("workshop", "outcome", "equipment")
     formfield_overrides: ClassVar = textarea_overrides(
         rows=2, min_width=_WIDE_TEXTAREA_MIN_WIDTH
     )
+
+    def save_model(self, request, obj, form, change):
+        if not change:
+            obj.recorded_by = request.user
+        super().save_model(request, obj, form, change)
 
     @admin.display(description=_("Occurred at"), ordering="occurred_at")
     def occurred_at_link(self, obj):
@@ -300,14 +308,14 @@ class FeedbackMediaInline(admin.TabularInline):
 
 @admin.register(Feedback)
 class FeedbackAdmin(admin.ModelAdmin):
-    exclude: ClassVar = ("author",)
+    exclude: ClassVar = ("recorded_by",)
     inlines: ClassVar = (FeedbackMediaInline,)
-    list_display: ClassVar = ("project", "activity", "author", "created_at")
+    list_display: ClassVar = ("project", "activity", "recorded_by", "created_at")
     list_filter: ClassVar = ("project__workshop", "activity__workshop")
     search_fields: ClassVar = ("notes", "project__name", "activity__name")
-    list_select_related: ClassVar = ("project", "activity", "author")
+    list_select_related: ClassVar = ("project", "activity", "recorded_by")
 
     def save_model(self, request, obj, form, change):
         if not change:
-            obj.author = request.user
+            obj.recorded_by = request.user
         super().save_model(request, obj, form, change)

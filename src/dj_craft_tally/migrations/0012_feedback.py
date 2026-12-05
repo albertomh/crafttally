@@ -44,7 +44,7 @@ class Migration(migrations.Migration):
                     ),
                 ),
                 (
-                    "author",
+                    "recorded_by",
                     models.ForeignKey(
                         blank=True,
                         help_text="The user who recorded this feedback, if known.",
