@@ -3,7 +3,15 @@
     "changelog-type": "default",
     "include-v-in-tag": false,
     "packages": {
-        ".": {}
+        ".": {
+            "extra-files": [
+                {
+                    "type": "toml",
+                    "path": "uv.lock",
+                    "jsonpath": "$.package[?(@.name.value=='dj-craft-tally')].version"
+                }
+            ]
+        }
     },
     "plugins": [
         "sentence-case"
