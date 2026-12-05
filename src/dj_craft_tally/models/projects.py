@@ -378,6 +378,14 @@ class Activity(models.Model):
         help_text=_("The cost associated with this activity."),
     )
     outcome = models.CharField(max_length=20, choices=Outcome, blank=True)
+    recorded_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="craft_activities",
+        help_text=_("The user who recorded this activity, if known."),
+    )
     occurred_at = models.DateTimeField(
         null=True, blank=True, help_text=_("Use when the time is known.")
     )
@@ -569,7 +577,7 @@ class Feedback(models.Model):
         Activity, null=True, blank=True, on_delete=models.CASCADE, related_name="feedback"
     )
     notes = models.TextField(blank=True)
-    author = models.ForeignKey(
+    recorded_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         null=True,
         blank=True,

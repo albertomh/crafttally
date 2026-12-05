@@ -23,7 +23,8 @@ material can appear once per schedule entry.
 Create an **Activity** with a name and workshop. Optionally link a project, blueprint,
 equipment, process step and financial transaction from the same workshop. If a project is
 selected, the workshop can be inferred. Add a timestamp when known, an outcome and notes as
-needed. Activities can also stand alone for maintenance or other work.
+needed. Activities can also stand alone for maintenance or other work.  
+Activities can optionally identify the user who recorded them through `recorded_by`.
 
 Use the activity's inline forms to record:
 

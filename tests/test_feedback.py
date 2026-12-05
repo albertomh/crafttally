@@ -47,15 +47,17 @@ def test_feedback_media_requires_file(workshop):
 
 
 @pytest.mark.django_db
-def test_feedback_author_is_optional_and_survives_user_deletion(
+def test_feedback_recorded_by_is_optional_and_survives_user_deletion(
     workshop, django_user_model
 ):
-    author = django_user_model.objects.create_user(username="maker")
+    recorded_by = django_user_model.objects.create_user(username="maker")
     project = Project.objects.create(workshop=workshop, name="Bowl")
-    feedback = Feedback.objects.create(project=project, author=author, notes="Finished")
-    author.delete()
+    feedback = Feedback.objects.create(
+        project=project, recorded_by=recorded_by, notes="Finished"
+    )
+    recorded_by.delete()
     feedback.refresh_from_db()
-    assert feedback.author is None
+    assert feedback.recorded_by is None
     assert feedback.notes == "Finished"
     assert feedback.created_at is not None
 
@@ -166,5 +168,6 @@ def test_feedback_admin_creates_notes_with_media(
     )
     assert response.status_code == HTTPStatus.FOUND
     feedback = project.feedback.get()
+    assert feedback.recorded_by == admin
     assert feedback.notes == "Check the glaze"
     assert feedback.media.get().content_type == "image/png"
